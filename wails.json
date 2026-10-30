@@ -1,0 +1,21 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "HomeVault",
+  "outputfilename": "HomeVault",
+  "frontend:install": "npm install",
+  "frontend:build": "npm run build",
+  "frontend:dev:watcher": "npm run dev",
+  "frontend:dev:serverUrl": "auto",
+  "author": {
+    "name": "HomeVault Owner",
+    "email": "owner@localhost"
+  },
+  "info": {
+    "companyName": "HomeVault Project",
+    "productName": "HomeVault",
+    "productVersion": "0.1.0",
+    "copyright": "Copyright 2026 HomeVault Project",
+    "comments": "Dedicated Local-Network File Vault for Windows 10 and Windows 11 x64"
+  },
+  "nsisType": "single"
+}
