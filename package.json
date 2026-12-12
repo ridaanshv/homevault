@@ -1,0 +1,33 @@
+{
+  "name": "home-vault",
+  "version": "1.0.0",
+  "description": "Personal single-user file transfer and management web server for Windows over Tailscale.",
+  "main": "server.js",
+  "private": true,
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "set-password": "node scripts/set-password.js",
+    "generate-icons": "node scripts/generate-icons.js",
+    "test": "node --test test/vault.test.js test/auth_csrf.test.js test/path_security.test.js test/admin.test.js test/ui_guard.test.js",
+    "test:attacks": "node --test --test-concurrency=1 test/attacks/*.attack.js",
+    "staging": "node scripts/staging.js start",
+    "staging:stop": "node scripts/staging.js stop",
+    "staging:reset": "node scripts/staging.js reset",
+    "staging:check": "node scripts/staging.js check"
+  },
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "busboy": "^1.6.0",
+    "cookie-session": "^2.1.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.4.1",
+    "helmet": "^7.2.0"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.5"
+  }
+}

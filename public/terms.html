@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terms and Conditions - Home Vault</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="legal-page">
+  <main class="legal-container">
+    <header class="legal-header">
+      <a href="/" class="btn btn-secondary">Back to Home Vault</a>
+      <h1>Terms and Conditions</h1>
+      <p class="text-muted">Personal single-user deployment terms</p>
+    </header>
+    <section class="legal-section">
+      <h2>1. Authorized Personal Use</h2>
+      <p>This Home Vault instance is a private, single-owner system bound to `127.0.0.1` and exposed only to authenticated devices on your personal Tailscale network. Unauthorized access attempts are rate-limited and recorded in the local security audit log.</p>
+    </section>
+    <section class="legal-section">
+      <h2>2. File Operations and Trash Retention</h2>
+      <p>Deleted files and folders are moved to the `.trash` folder on the same storage root until you restore them or permanently delete them via the Trash screen. Permanent deletion removes data from the underlying disk immediately.</p>
+    </section>
+    <section class="legal-section">
+      <h2>3. Backups and Hardware Responsibility</h2>
+      <p>Because Home Vault stores files directly on your Windows laptop hardware and mounted drives, you remain responsible for maintaining disk health and off-device backups of critical data.</p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy - Home Vault</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="legal-page">
+  <main class="legal-container">
+    <header class="legal-header">
+      <a href="/" class="btn btn-secondary">Back to Home Vault</a>
+      <h1>Privacy Policy</h1>
+      <p class="text-muted">Effective for self-hosted personal deployment</p>
+    </header>
+    <section class="legal-section">
+      <h2>1. Local Self-Hosted Storage</h2>
+      <p>Home Vault runs exclusively on your own Windows hardware (`127.0.0.1`) and is accessed privately across your personal Tailscale tailnet. All uploaded files, folders, and text edits remain on the storage drives configured in your `.env` file.</p>
+    </section>
+    <section class="legal-section">
+      <h2>2. Authentication and Session Cookie</h2>
+      <p>Sign-in uses a single scrypt-hashed password stored locally in `.env`. A signed `HttpOnly`, `Secure`, `SameSite=Lax` session cookie (`hv_session`) valid for 7 days is stored in your browser to keep you signed in across page reloads.</p>
+    </section>
+    <section class="legal-section">
+      <h2>3. Local Audit Logs</h2>
+      <p>Security events (sign-ins, failed attempts, uploads, deletes, moves, renames, and text saves) are recorded in a size-rotated JSON lines file inside your local `DATA_DIR`. No telemetry, analytics, or third-party network requests are ever transmitted.</p>
+    </section>
+  </main>
+</body>
+</html>

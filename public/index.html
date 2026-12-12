@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#18181b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Home Vault">
+  <title>Home Vault</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <!-- Sign-in View -->
+  <section id="login-view" class="login-shell is-hidden" aria-labelledby="login-heading">
+    <div class="login-card">
+      <div class="brand-row">
+        <img src="/icon-192.png" alt="" width="40" height="40" class="brand-logo">
+        <div>
+          <h1 id="login-heading" class="login-title">Home Vault</h1>
+          <p class="login-subtitle">Transfer and manage files on your home Windows laptop over Tailscale.</p>
+        </div>
+      </div>
+      <form id="login-form" class="stack-form" novalidate>
+        <div class="field-group">
+          <label for="login-password" class="field-label">Vault Password</label>
+          <input
+            type="password"
+            id="login-password"
+            name="password"
+            class="text-input"
+            autocomplete="current-password"
+            placeholder="Enter your password"
+            required
+          >
+        </div>
+        <div id="login-error" class="alert-box alert-error is-hidden" role="alert"></div>
+        <button type="submit" id="login-submit" class="btn btn-primary btn-full">Sign In</button>
+      </form>
+      <footer class="login-footer">
+        <a href="/privacy.html" class="footer-link">Privacy Policy</a>
+        <span aria-hidden="true">&middot;</span>
+        <a href="/terms.html" class="footer-link">Terms and Conditions</a>
+      </footer>
+    </div>
+  </section>
+
+  <!-- Authenticated Application View -->
+  <div id="app-view" class="app-shell is-hidden">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <img src="/icon-192.png" alt="" width="32" height="32" class="brand-logo-sm">
+        <span class="brand-name">Home Vault</span>
+      </div>
+
+      <div class="search-bar-wrap" role="search">
+        <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="8.5" cy="8.5" r="5.5"></circle>
+          <line x1="13" y1="13" x2="17.5" y2="17.5" stroke-linecap="round"></line>
+        </svg>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Spotlight Search in Vault..."
+          aria-label="Search all drives by file or folder name"
+          autocomplete="off"
+        >
+        <kbd class="search-kbd-badge" aria-hidden="true">⌘K</kbd>
+        <button type="button" id="search-clear-btn" class="btn-icon search-clear is-hidden" aria-label="Clear search">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <line x1="5" y1="5" x2="15" y2="15" stroke-linecap="round"></line>
+            <line x1="15" y1="5" x2="5" y2="15" stroke-linecap="round"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="theme-toggle-btn" class="btn btn-secondary" aria-label="Toggle color theme">
+          Theme
+        </button>
+        <button type="button" id="logout-btn" class="btn btn-secondary">Sign Out</button>
+      </div>
+    </header>
+
+    <div class="workspace-layout">
+      <!-- Drive & Trash Navigation -->
+      <aside class="sidebar" aria-label="Storage roots">
+        <div id="pinned-sidebar-section" class="sidebar-section is-hidden">
+          <h2 class="sidebar-heading">Pinned</h2>
+          <nav id="pins-nav" class="roots-list" aria-label="Pinned folders"></nav>
+        </div>
+        <div class="sidebar-section">
+          <h2 class="sidebar-heading">Drives</h2>
+          <nav id="roots-nav" class="roots-list" aria-label="Configured drives"></nav>
+        </div>
+        <div class="sidebar-section">
+          <h2 class="sidebar-heading">System</h2>
+          <button type="button" id="trash-nav-btn" class="root-tab">
+            <span class="root-tab-title">
+              <svg class="icon-inline" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M4 6h12M8 6V4h4v2m-6 0v10a1 1 0 001 1h6a1 1 0 001-1V6" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              Trash
+            </span>
+            <span class="root-tab-meta">Recover or empty</span>
+          </button>
+          <button type="button" id="explorer-connector-btn" class="root-tab">
+            <span class="root-tab-title">
+              <svg class="icon-inline" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M2.5 5.5A1.5 1.5 0 014 4h3.379a1.5 1.5 0 011.06.44l1.122 1.12a1.5 1.5 0 001.06.44H16A1.5 1.5 0 0117.5 7.5v7a1.5 1.5 0 01-1.5 1.5H4A1.5 1.5 0 012.5 14.5v-9z" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              Windows Explorer
+            </span>
+            <span class="root-tab-meta">Pin in sidebar</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main id="main-dropzone" class="main-panel">
+        <div id="drop-overlay" class="drop-overlay is-hidden" aria-hidden="true">
+          <div class="drop-overlay-box">
+            <p class="drop-overlay-title">Drop files or folders to upload</p>
+            <p class="drop-overlay-sub">Folder hierarchies are preserved automatically</p>
+          </div>
+        </div>
+
+        <!-- Toolbar for Browse Mode -->
+        <section id="browse-toolbar" class="toolbar" aria-label="Folder controls">
+          <div class="breadcrumb-nav-row">
+            <button type="button" id="folder-back-btn" class="btn btn-secondary btn-sm folder-back-btn is-hidden" aria-label="Go back to parent folder">
+              <svg class="icon-inline" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12.5 5l-5 5 5 5" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              Back
+            </button>
+            <nav id="breadcrumbs" class="breadcrumbs" aria-label="Folder path"></nav>
+          </div>
+
+          <div class="toolbar-controls">
+            <div class="action-group">
+              <input type="file" id="file-upload-input" class="sr-only" multiple>
+              <input type="file" id="folder-upload-input" class="sr-only" webkitdirectory directory multiple>
+              <button type="button" id="upload-files-btn" class="btn btn-primary" title="Copies files from THIS device into this folder. If the file already exists on the server PC, share its folder instead.">Upload (copy)</button>
+              <button type="button" id="upload-folder-btn" class="btn btn-secondary" title="Copies a folder from THIS device into this folder. If the folder already exists on the server PC, share its folder instead.">Upload folder (copy)</button>
+              <button type="button" id="new-folder-btn" class="btn btn-secondary">New Folder</button>
+              <button type="button" id="pin-folder-btn" class="btn btn-secondary is-hidden" aria-pressed="false" title="Pin or unpin this folder on the home page">Pin Folder</button>
+            </div>
+
+            <div class="view-sort-group">
+              <label for="sort-select" class="sr-only">Sort items</label>
+              <select id="sort-select" class="select-input" aria-label="Sort files by">
+                <option value="name:asc">Name (A to Z)</option>
+                <option value="name:desc">Name (Z to A)</option>
+                <option value="date:desc">Modified (Newest)</option>
+                <option value="date:asc">Modified (Oldest)</option>
+                <option value="size:desc">Size (Largest)</option>
+                <option value="size:asc">Size (Smallest)</option>
+              </select>
+              <button type="button" id="view-mode-btn" class="btn btn-secondary" aria-label="Switch between list and grid view">
+                Grid View
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Toolbar for Trash Mode -->
+        <section id="trash-toolbar" class="toolbar is-hidden" aria-label="Trash controls">
+          <div class="trash-header-row">
+            <div>
+              <h2 class="section-title">Trash</h2>
+              <p class="text-muted">Deleted files are moved to .trash inside this folder. Disk space is freed only when you empty the Trash.</p>
+            </div>
+            <button type="button" id="empty-trash-btn" class="btn btn-danger">Empty Trash</button>
+          </div>
+        </section>
+
+        <!-- Toolbar for Search Results Mode -->
+        <section id="search-toolbar" class="toolbar is-hidden" aria-label="Search status">
+          <div class="trash-header-row">
+            <div>
+              <h2 id="search-heading" class="section-title">Search Results</h2>
+              <p id="search-meta" class="text-muted"></p>
+            </div>
+            <button type="button" id="exit-search-btn" class="btn btn-secondary">Back to Folder</button>
+          </div>
+        </section>
+
+        <!-- Multi-select Batch Action Bar -->
+        <section id="selection-bar" class="selection-bar is-hidden" aria-label="Selected items actions">
+          <div class="selection-summary">
+            <span class="selection-pulse-dot" aria-hidden="true"></span>
+            <label class="checkbox-tap-target" for="select-all-checkbox">
+              <input type="checkbox" id="select-all-checkbox" class="checkbox-input" aria-label="Select all items in folder">
+            </label>
+            <span id="selection-count-label">0 selected</span>
+          </div>
+          <div class="selection-actions">
+            <button type="button" id="batch-download-btn" class="btn btn-secondary">Download Selected</button>
+            <button type="button" id="batch-move-btn" class="btn btn-secondary">Move Selected</button>
+            <button type="button" id="batch-delete-btn" class="btn btn-danger">Move to Trash</button>
+            <button type="button" id="batch-clear-btn" class="btn btn-ghost">Clear</button>
+          </div>
+        </section>
+
+        <!-- Top-level shared folder notice -->
+        <!-- NOTE: The separate loopback-only admin port (127.0.0.1:ADMIN_PORT), NOT hiding a UI button, is the security boundary. -->
+        <div id="top-level-hint" class="hint-banner is-hidden" role="note">
+          <svg class="icon-inline" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="10" cy="10" r="8"></circle>
+            <line x1="10" y1="9" x2="10" y2="14" stroke-linecap="round"></line>
+            <circle cx="10" cy="6.2" r="0.8" fill="currentColor"></circle>
+          </svg>
+          <span id="top-level-hint-text">Shared folders are managed on the server PC.</span>
+          <a id="open-admin-port-btn" href="http://127.0.0.1:3001/" target="_blank" rel="noopener" class="btn btn-secondary btn-sm is-hidden">Add folder</a>
+        </div>
+
+        <!-- Status Banner (Loading / Error / Feedback) -->
+        <div id="status-banner" class="alert-box is-hidden" role="status" aria-live="polite"></div>
+
+        <!-- Loading State -->
+        <div id="loading-state" class="state-card is-hidden" role="status" aria-live="polite">
+          <p class="state-title">Loading folder contents...</p>
+          <p class="state-desc">Reading directory metadata from disk.</p>
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="state-card is-hidden">
+          <p id="empty-state-title" class="state-title">This folder is empty</p>
+          <p id="empty-state-desc" class="state-desc">Upload files, upload a whole folder, or drag and drop items onto this page.</p>
+          <div id="empty-actions" class="mt-4 is-hidden empty-actions-row">
+            <button type="button" id="empty-open-dialog-btn" class="btn btn-primary">
+              <svg class="icon-inline" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M2.5 5.5A1.5 1.5 0 014 4h3.379a1.5 1.5 0 011.06.44l1.122 1.12a1.5 1.5 0 001.06.44H16A1.5 1.5 0 0117.5 7.5v7a1.5 1.5 0 01-1.5 1.5H4A1.5 1.5 0 012.5 14.5v-9z"></path>
+              </svg>
+              Open Windows Explorer
+            </button>
+          </div>
+        </div>
+
+        <!-- File / Folder List or Grid Container -->
+        <div id="items-container" class="items-list" role="region" aria-label="Files and folders"></div>
+
+        <!-- Upload Queue Panel -->
+        <section id="upload-panel" class="upload-panel is-hidden" aria-label="Transfers">
+          <header class="upload-panel-header">
+            <h3 id="upload-panel-title" class="upload-panel-heading">Transfers</h3>
+            <div class="upload-panel-actions">
+              <button type="button" id="upload-clear-done-btn" class="btn btn-ghost btn-sm">Clear Completed</button>
+            </div>
+          </header>
+          <div id="upload-list" class="upload-list"></div>
+        </section>
+
+        <footer class="app-footer">
+          <span>Bound locally to 127.0.0.1 for private Tailscale access</span>
+          <div class="footer-links">
+            <a href="/privacy.html" class="footer-link">Privacy Policy</a>
+            <a href="/terms.html" class="footer-link">Terms and Conditions</a>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- Preview Modal -->
+  <div id="preview-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title">
+    <div class="modal-card modal-large">
+      <header class="modal-header preview-modal-header">
+        <div class="preview-header-left">
+          <button type="button" id="preview-close-btn" class="btn btn-secondary preview-back-btn" aria-label="Back to folder">
+            <svg class="icon-inline" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12.5 5l-5 5 5 5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            Back
+          </button>
+          <h2 id="preview-modal-title" class="modal-title">Preview</h2>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" id="preview-edit-btn" class="btn btn-secondary is-hidden">Edit Text</button>
+          <button type="button" id="preview-download-btn" class="btn btn-primary">Download</button>
+        </div>
+      </header>
+      <div id="preview-download-bar" class="preview-download-bar is-hidden" role="status" aria-live="polite">
+        <div class="preview-download-top">
+          <span id="preview-download-status" class="upload-item-status">Preparing download...</span>
+          <div class="preview-download-actions">
+            <button type="button" id="preview-download-save-btn" class="btn btn-primary btn-sm is-hidden">Save / Share</button>
+            <button type="button" id="preview-download-cancel-btn" class="btn btn-ghost btn-sm is-hidden">Cancel</button>
+          </div>
+        </div>
+        <progress id="preview-download-progress" class="upload-progress" max="100" value="0"></progress>
+      </div>
+      <div id="preview-body" class="modal-body preview-container"></div>
+    </div>
+  </div>
+
+  <!-- In-Browser Text Editor Modal -->
+  <div id="editor-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="editor-modal-title">
+    <div class="modal-card modal-large">
+      <header class="modal-header">
+        <div>
+          <h2 id="editor-modal-title" class="modal-title">Edit File</h2>
+          <p id="editor-modal-meta" class="text-muted text-xs"></p>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" id="editor-save-btn" class="btn btn-primary">Save Changes</button>
+          <button type="button" id="editor-close-btn" class="btn btn-secondary">Close</button>
+        </div>
+      </header>
+      <div id="editor-alert" class="alert-box alert-error is-hidden" role="alert"></div>
+      <div class="modal-body editor-body">
+        <label for="editor-textarea" class="sr-only">File content</label>
+        <textarea id="editor-textarea" class="editor-textarea" spellcheck="false"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prompt Modal (New Folder / Rename) -->
+  <div id="prompt-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="prompt-modal-title">
+    <div class="modal-card modal-small">
+      <header class="modal-header">
+        <h2 id="prompt-modal-title" class="modal-title">Action</h2>
+        <button type="button" id="prompt-cancel-btn" class="btn btn-secondary">Cancel</button>
+      </header>
+      <form id="prompt-form" class="modal-body stack-form">
+        <div class="field-group">
+          <label id="prompt-input-label" for="prompt-input" class="field-label">Name</label>
+          <input type="text" id="prompt-input" class="text-input" required>
+        </div>
+        <div id="prompt-error" class="alert-box alert-error is-hidden" role="alert"></div>
+        <div class="modal-footer-actions">
+          <button type="submit" id="prompt-submit-btn" class="btn btn-primary">Confirm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Move Folder Picker Modal -->
+  <div id="move-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="move-modal-title">
+    <div class="modal-card modal-medium">
+      <header class="modal-header">
+        <h2 id="move-modal-title" class="modal-title">Move Items</h2>
+        <button type="button" id="move-cancel-btn" class="btn btn-secondary">Cancel</button>
+      </header>
+      <div class="modal-body stack-form">
+        <div class="field-group">
+          <label for="move-root-select" class="field-label">Destination Drive</label>
+          <select id="move-root-select" class="select-input"></select>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Destination Folder</span>
+          <div id="move-breadcrumbs" class="breadcrumbs move-breadcrumbs"></div>
+          <div id="move-folder-list" class="picker-folder-list" role="listbox" aria-label="Subfolders"></div>
+        </div>
+        <div id="move-error" class="alert-box alert-error is-hidden" role="alert"></div>
+        <div class="modal-footer-actions">
+          <button type="button" id="move-confirm-btn" class="btn btn-primary">Move Here</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Windows Explorer Connector Modal -->
+  <div id="explorer-connector-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="explorer-connector-title">
+    <div class="modal-card modal-small explorer-connector-card">
+      <header class="modal-header">
+        <div class="explorer-modal-heading">
+          <img src="/icons/homevault.ico" alt="" width="24" height="24" class="explorer-modal-icon">
+          <h2 id="explorer-connector-title" class="modal-title">Windows Explorer</h2>
+        </div>
+        <button type="button" id="explorer-connector-close-btn" class="btn btn-secondary">Close</button>
+      </header>
+      <div class="modal-body stack-form">
+        <p class="explorer-intro">Pin Home Vault directly in your Windows File Explorer sidebar and Open/Save dialogs.</p>
+        <ol class="explorer-steps">
+          <li class="explorer-step-item">
+            <span class="explorer-step-badge" aria-hidden="true">1</span>
+            <span>Download <code class="explorer-code">HomeVault-Explorer-Connector.zip</code>, right-click it &rarr; <strong>Properties</strong> &rarr; check <strong>Unblock</strong>, then unzip</span>
+          </li>
+          <li class="explorer-step-item">
+            <span class="explorer-step-badge" aria-hidden="true">2</span>
+            <span>Double-click <code class="explorer-code">Install-HomeVault-Explorer.bat</code> (on remote PCs, sign in as <code class="explorer-code">YOUR-PC\HomeVaultSMB</code>)</span>
+          </li>
+        </ol>
+        <p class="explorer-note">No administrator privileges required on client PCs. Automatically selects a free drive letter if V: is in use, and includes a one-click uninstaller.</p>
+        <div class="modal-footer-actions">
+          <a id="explorer-connector-download-btn" href="/api/explorer-connector/download" class="btn btn-primary btn-full" download="HomeVault-Explorer-Connector.zip">Download Connector (.zip)</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

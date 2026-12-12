@@ -1,13 +1,12 @@
-# Workspace-local portable build toolchain
-.toolchain/
-
-# Frontend build output & dependencies (lockfiles are committed)
-frontend/node_modules/
-frontend/dist/
-internal/server/dist/
-
-# Wails generated bindings & temporary build artifacts
-build/bin/
-*.exe
-*.part
-.homevault_staging/
+node_modules/
+.env
+.env.*
+!.env.example
+data/
+logs/
+*.log
+*.jsonl
+role.json
+.DS_Store
+Thumbs.db
+ui-review/

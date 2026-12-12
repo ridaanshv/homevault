@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Vault — Server-Only Share Admin</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="adminLoginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="login-brand">
+        <img src="/icon-192.png" alt="" class="brand-logo" width="44" height="44">
+        <div>
+          <h1 class="login-title">Home Vault Admin</h1>
+          <p class="login-subtitle">Server-Only Shared Folder Manager (127.0.0.1)</p>
+        </div>
+      </div>
+
+      <form id="adminLoginForm" novalidate>
+        <div class="field-group">
+          <label for="adminLoginPassword" class="field-label">Vault Password</label>
+          <input
+            type="password"
+            id="adminLoginPassword"
+            name="password"
+            class="text-input"
+            autocomplete="current-password"
+            required
+          >
+        </div>
+        <div id="adminLoginError" class="form-error is-hidden" role="alert"></div>
+        <button type="submit" id="adminLoginBtn" class="btn btn-primary btn-full">
+          Sign in to Server Admin
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="adminAppScreen" class="app-shell is-hidden">
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <img src="/icon-192.png" alt="" class="top-logo" width="28" height="28">
+        <span class="top-title">Home Vault — Server-Only Share Manager</span>
+      </div>
+      <div class="top-bar-right">
+        <a id="backToVaultLink" href="http://127.0.0.1:3000/" class="btn btn-secondary">
+          Open Main Vault
+        </a>
+        <button type="button" id="adminLogoutBtn" class="btn btn-secondary">
+          Sign out
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="drives-container">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Manage Shared Folders (In-Place)</h1>
+            <p class="section-subtitle">
+              Bound strictly to 127.0.0.1. Adding or removing a shared folder never copies, moves, or deletes any files on disk.
+            </p>
+          </div>
+        </div>
+
+        <div id="adminStatusBanner" class="alert-box is-hidden" role="status"></div>
+
+        <section aria-labelledby="currentSharesHeading">
+          <h2 id="currentSharesHeading" class="section-title">Currently Shared Folders</h2>
+          <div id="sharesListContainer" class="drives-grid"></div>
+        </section>
+
+        <hr class="modal-divider">
+
+        <section aria-labelledby="addShareHeading">
+          <h2 id="addShareHeading" class="section-title">Add a Shared Folder</h2>
+          <p class="section-subtitle">
+            Browse local drives and subfolders below (files are never listed), or type an absolute folder path directly.
+          </p>
+
+          <div class="modal-card">
+            <div class="field-group">
+              <div class="section-header">
+                <label class="field-label">In-Page Folder Browser (Subfolders Only)</label>
+                <div>
+                  <button type="button" id="browseDrivesBtn" class="btn btn-secondary btn-sm">Drives</button>
+                  <button type="button" id="browseUpBtn" class="btn btn-secondary btn-sm" disabled>Up One Level</button>
+                </div>
+              </div>
+              <div id="browserCurrentPath" class="field-hint">Showing available local drives</div>
+              <div id="browserList" class="move-folder-list" role="listbox" aria-label="Folder Browser"></div>
+            </div>
+
+            <form id="addShareForm" novalidate>
+              <div class="field-group">
+                <label for="sharePathInput" class="field-label">Folder Path on Server PC</label>
+                <div class="input-action-row">
+                  <input
+                    type="text"
+                    id="sharePathInput"
+                    class="text-input"
+                    placeholder="e.g. D:\FamilyPhotos"
+                    required
+                  >
+                  <button type="button" id="browsePathBtn" class="btn btn-secondary btn-nowrap">
+                    Browse
+                  </button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="shareNameInput" class="field-label">Display Name (max 40 chars: letters, numbers, spaces, - and _)</label>
+                <input
+                  type="text"
+                  id="shareNameInput"
+                  class="text-input"
+                  maxlength="40"
+                  placeholder="e.g. Family Photos"
+                  required
+                >
+              </div>
+
+              <div class="field-group">
+                <label for="addStepUpPassword" class="field-label">Confirm Vault Password (Required)</label>
+                <input
+                  type="password"
+                  id="addStepUpPassword"
+                  class="text-input"
+                  autocomplete="current-password"
+                  placeholder="Re-enter vault password to confirm"
+                  required
+                >
+              </div>
+
+              <div id="addShareError" class="form-error is-hidden" role="alert"></div>
+
+              <div class="modal-actions">
+                <button type="submit" id="addShareSubmitBtn" class="btn btn-primary">
+                  Share Folder In-Place
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Step-up password modal for removing a shared folder -->
+  <div id="removeModal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="removeModalTitle">
+    <div class="modal-card">
+      <h2 id="removeModalTitle" class="modal-title">Stop Sharing Folder</h2>
+      <p id="removeModalDesc" class="modal-desc"></p>
+      <form id="removeShareForm" novalidate>
+        <div class="field-group">
+          <label for="removeStepUpPassword" class="field-label">Confirm Vault Password</label>
+          <input
+            type="password"
+            id="removeStepUpPassword"
+            class="text-input"
+            autocomplete="current-password"
+            required
+          >
+        </div>
+        <div id="removeShareError" class="form-error is-hidden" role="alert"></div>
+        <div class="modal-actions">
+          <button type="button" id="cancelRemoveBtn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="confirmRemoveBtn" class="btn btn-danger">Stop Sharing (Keep Files)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/admin.js"></script>
+</body>
+</html>
